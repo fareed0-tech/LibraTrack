@@ -9,7 +9,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
         body { font-family: 'Inter', sans-serif; }
-        .nav-active { border-bottom: 3px solid #3b82f6; font-weight: 600; color: black; }
+        .nav-active { border-bottom: 3px solid #3b82f6; font-weight: 600; color: #1e40af; }
         .card-hover:hover { transform: translateY(-4px); transition: all 0.3s; }
         .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
     </style>
@@ -53,7 +53,7 @@
     <!-- Main App -->
     <div id="main-app" class="hidden flex h-screen">
         <!-- Sidebar -->
-        <div class="w-64 bg-black dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+        <div class="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
             <div class="p-6 border-b dark:border-gray-700">
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-book text-3xl text-blue-600"></i>
@@ -100,7 +100,6 @@
         <div class="flex-1 flex flex-col">
             <header class="bg-white dark:bg-gray-800 border-b dark:border-gray-700 px-8 py-4 flex items-center justify-between">
                 <h2 id="page-title" class="text-2xl font-semibold">Dashboard</h2>
-                
                 <div class="flex items-center gap-6">
                     <button onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700">
                         <i id="theme-icon" class="fa-solid fa-moon text-xl"></i>
@@ -163,10 +162,14 @@
 
                 <!-- Teacher Panel -->
                 <div id="section-5" class="hidden">
-                    <h3 class="text-xl font-semibold mb-4">All Students &amp; Activity</h3>
-                    <input id="search-input" type="text" placeholder="Search by Name or ID..." 
+                    <h3 class="text-xl font-semibold mb-4">All Students & Activity</h3>
+                    <input id="search-input" 
+                           type="text" 
+                           placeholder="Search by Name or ID..." 
                            onkeyup="searchStudents()" 
-                           class="w-full max-w-md px-5 py-3 border border-gray-300 dark:border-gray-600 rounded-2xl mb-6 focus:outline-none focus:border-blue-500">
+                           class="w-full max-w-md px-5 py-3 border border-gray-300 dark:border-gray-600 rounded-2xl mb-6 
+                                  bg-white dark:bg-gray-700 text-gray-900 dark:text-white 
+                                  focus:outline-none focus:border-blue-500">
                     <div id="teacher-students-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
                 </div>
             </div>
@@ -221,7 +224,6 @@
             const input = document.getElementById('login-id').value.trim();
             const pass = document.getElementById('login-pass').value.trim();
 
-            // Teacher Login
             if (input.toLowerCase() === "teacher" && pass === TEACHER_PASSWORD) {
                 isTeacher = true;
                 currentUser = { name: "Teacher Admin", id: "ADMIN" };
@@ -237,7 +239,6 @@
                 return;
             }
 
-            // Student Login
             const student = allStudents.find(s => s.id === input && s.password === pass);
             if (student) {
                 isTeacher = false;
@@ -334,7 +335,6 @@
             document.getElementById('due-soon-count').textContent = dueSoon;
             document.getElementById('overdue-count').textContent = overdue;
 
-            // Recent Borrows & My Books (same as your original)
             document.getElementById('recent-borrows').innerHTML = myBorrows.slice(0,3).map(b => `
                 <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl flex justify-between">
                     <div><div class="font-medium">${b.bookTitle}</div><div class="text-sm text-gray-500">${b.bookAuthor}</div></div>
@@ -342,25 +342,18 @@
                 </div>`).join('') || '<p class="text-gray-500">No books borrowed yet.</p>';
 
             let booksHTML = '';
-            myBorrows.forEach((b, i) => {
+            myBorrows.forEach((b) => {
                 const idx = allBorrowed.findIndex(item => item === b);
-                bookshtml += `
-<div class="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow card-hover">
-    <div class="flex justify-between items-center mb-4">
-        <div>
-            <div class="font-semibold text-lg text-gray-900 dark:text-white">${stu.name}</div>
-            <div class="text-sm text-gray-600 dark:text-gray-300">${stu.id}</div>
-        </div>
-        <span class="dot ${hasOverdue ? 'bg-red-500' : borrows.length > 0 ? 'bg-green-500' : 'bg-gray-400'}"></span>
-    </div>
-    <div class="space-y-3">
-        ${borrows.length ? borrows.map(b => `
-            <div class="pl-3 border-l-4 ${new Date(b.returnDate)<new Date()?'border-red-500':'border-orange-500'}">
-                <div class="font-medium text-gray-900 dark:text-white">${b.bookTitle}</div>
-                <div class="text-sm text-gray-600 dark:text-gray-400">Due: ${b.returnDate} ${new Date(b.returnDate)<new Date()?'<span class="text-red-500 font-bold">(Overdue)</span>':''}</div>
-            </div>`).join('') : '<p class="text-gray-500 dark:text-gray-400 text-sm">No active borrowings</p>'}
-    </div>
-</div>`;
+                booksHTML += `
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl p-6 shadow card-hover">
+                        <div class="font-semibold">${b.bookTitle}</div>
+                        <div class="text-sm text-gray-500">${b.bookAuthor}</div>
+                        <div class="mt-4 grid grid-cols-2 text-sm">
+                            <div>Borrowed: ${b.borrowDate}</div>
+                            <div>Due: <span class="${new Date(b.returnDate)<new Date()?'text-red-500':''}">${b.returnDate}</span></div>
+                        </div>
+                        <button onclick="returnBook(${idx})" class="mt-6 w-full bg-emerald-600 text-white py-3 rounded-2xl">Mark as Returned</button>
+                    </div>`;
             });
             document.getElementById('my-books-list').innerHTML = booksHTML || '<p class="text-gray-500">You have no borrowed books.</p>';
         }
@@ -381,11 +374,11 @@
                 const hasOverdue = borrows.some(b => new Date(b.returnDate) < new Date());
 
                 html += `
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow card-hover">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-3xl shadow card-hover text-gray-900 dark:text-white">
                     <div class="flex justify-between items-center mb-4">
                         <div>
                             <div class="font-semibold text-lg">${stu.name}</div>
-                            <div class="text-sm text-gray-500">${stu.id}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">${stu.id}</div>
                         </div>
                         <span class="dot ${hasOverdue ? 'bg-red-500' : borrows.length > 0 ? 'bg-green-500' : 'bg-gray-400'}"></span>
                     </div>
@@ -393,15 +386,17 @@
                         ${borrows.length ? borrows.map(b => `
                             <div class="pl-3 border-l-4 ${new Date(b.returnDate)<new Date()?'border-red-500':'border-orange-500'}">
                                 <div class="font-medium">${b.bookTitle}</div>
-                                <div class="text-sm">Due: ${b.returnDate} ${new Date(b.returnDate)<new Date()?'<span class="text-red-500 font-bold">(Overdue)</span>':''}</div>
-                            </div>`).join('') : '<p class="text-gray-500 text-sm">No active borrowings</p>'}
+                                <div class="text-sm text-gray-600 dark:text-gray-400">
+                                    Due: ${b.returnDate} 
+                                    ${new Date(b.returnDate)<new Date() ? '<span class="text-red-500 font-bold">(Overdue)</span>' : ''}
+                                </div>
+                            </div>`).join('') : '<p class="text-gray-500 dark:text-gray-400 text-sm">No active borrowings</p>'}
                     </div>
                 </div>`;
             });
-            document.getElementById('teacher-students-list').innerHTML = html || '<p class="text-gray-500">No students found.</p>';
+            document.getElementById('teacher-students-list').innerHTML = html || '<p class="text-gray-500 dark:text-gray-400">No students found.</p>';
         }
 
-        // Initialize
         window.onload = function() {
             loadData();
         };
